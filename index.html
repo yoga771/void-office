@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Void Office">
+<meta name="apple-mobile-web-app-title" content="Void Office">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Void Office","short_name":"VoidOffice","display":"fullscreen","orientation":"landscape","background_color":"#000000","theme_color":"#000000"}'>
+
+<title>VOID OFFICE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Special+Elite&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-touch-callout: none; -webkit-user-select: none; }
+body { background:#000; overflow:hidden; width:100vw; height:100vh; font-family:'Share Tech Mono', monospace; color:#c8a96e; touch-action:none; overscroll-behavior: none; }
+#c { display:block; position:fixed; top:0; left:0; width:100%; height:100%; outline:none; }
+
+/* MENU UTAMA & SUB-MENU */
+#menu { position:fixed; inset:0; background:radial-gradient(circle at center, #1a0505 0%, #000 80%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100; }
+.mtitle { font-family:'Creepster', cursive; font-size:clamp(40px, 8vw, 80px); color:#c8a96e; letter-spacing:8px; text-shadow:0 0 30px rgba(255,0,0,0.6); animation:flk 4s infinite; }
+.msub { font-size:12px; letter-spacing:4px; color:#a85040; margin:10px 0 40px; text-align:center;}
+.mbtn { width:250px; margin:8px auto; padding:15px; border:2px solid #a82020; background:rgba(30,0,0,0.8); color:#c8a96e; font-family:'Share Tech Mono', monospace; font-size:14px; letter-spacing:3px; cursor:pointer; transition:0.3s; display:block; }
+.mbtn:hover { background:rgba(150,30,30,0.4); border-color:#ff5555; transform:scale(1.05); }
+
+/* SLIDER PENGATURAN */
+input[type=range] { -webkit-appearance:none; background:#3a2010; height:6px; border-radius:5px; outline:none; width:200px; margin-bottom:30px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; background:#c8a96e; border-radius:50%; cursor:pointer; }
+
+/* HUD UTAMA */
+#hud { position:fixed; top:20px; left:20px; z-index:10; pointer-events:none; }
+.hbar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.hlbl { font-size:11px; letter-spacing:2px; width:55px; text-shadow:1px 1px 0 #000; }
+.boxbar { width:120px; height:8px; background:#111; border:1px solid #4a3a20; position:relative; }
+.fill { height:100%; transition:width 0.3s ease; }
+#fill-san { background:linear-gradient(90deg, #c8a96e, #e8d080); }
+#fill-ene { background:linear-gradient(90deg, #3a7a5e, #5ab080); }
+
+/* INFORMASI RUANGAN & MISI */
+#room { position:fixed; top:70px; left:20px; font-size:12px; color:#fff; background:rgba(150,0,0,0.5); padding:5px 10px; border-left:3px solid #ff3333; z-index:10; pointer-events:none; text-shadow:1px 1px 0 #000;}
+#obj { position:fixed; top:20px; right:20px; background:rgba(0,0,0,0.8); border:1px solid #5a3020; padding:10px; text-align:right; z-index:10; pointer-events:none; }
+#objlbl { font-size:10px; color:#ff8855; margin-bottom:5px; letter-spacing:2px; }
+#objtxt { font-size:11px; color:#e8d080; max-width:220px; line-height:1.4; }
+
+/* INVENTORY */
+#inv { position:fixed; top:105px; right:20px; background:rgba(0,0,0,0.8); border:1px solid #5a3020; padding:10px; text-align:right; z-index:10; pointer-events:none; min-width:140px;}
+.iitem { font-size:11px; color:#666; margin-bottom:5px; }
+.iitem.has { color:#5aff5a; font-weight:bold; }
+.iitem.fl { color:#e8d080; }
+
+/* CROSSHAIR & PROMPT */
+#xh { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:6px; height:6px; background:rgba(255,255,255,0.5); border-radius:50%; z-index:10; pointer-events:none; transition:0.2s; }
+#xh.active { width:16px; height:16px; background:transparent; border:2px solid #c8a96e; box-shadow:0 0 10px #c8a96e; }
+#xh.locked { border-color:#ff3333; box-shadow:0 0 10px #ff3333; }
+#prompt { position:fixed; top:55%; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.9); border:1px solid #c8a96e; padding:8px 15px; font-size:12px; color:#fff; z-index:10; pointer-events:none; opacity:0; transition:0.2s; letter-spacing:1px; }
+
+/* DIALOG STORY */
+#story { position:fixed; bottom:0; left:0; width:100%; background:linear-gradient(0deg, rgba(0,0,0,0.98) 60%, transparent); padding:40px 20px 20px; text-align:center; z-index:50; display:none; }
+#stitle { font-family:'Creepster', cursive; font-size:24px; color:#c8a96e; margin-bottom:15px; letter-spacing:2px; }
+#stext { font-family:'Special Elite', cursive; font-size:14px; color:#c8b8a0; line-height:1.6; max-width:600px; margin:0 auto; white-space:pre-wrap; }
+#sbtn { margin-top:20px; font-size:12px; color:#c8a96e; cursor:pointer; animation:blk 1.5s infinite; }
+
+/* PUZZLE BOX */
+#puz { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(10,5,5,0.98); border:2px solid #c8a96e; padding:30px; width:320px; z-index:60; display:none; text-align:center; box-shadow:0 0 50px #000; }
+#puztitle { font-family:'Creepster', cursive; font-size:22px; color:#c8a96e; margin-bottom:10px; }
+#puzdesc { font-family:'Special Elite', cursive; font-size:13px; color:#c8b8a0; margin-bottom:20px; line-height:1.5; }
+.popt { display:block; width:100%; padding:12px; margin-bottom:8px; background:rgba(30,20,10,0.8); border:1px solid #5a4a30; color:#e8d080; font-family:'Share Tech Mono', monospace; font-size:14px; cursor:pointer; transition:0.2s; }
+.popt:hover { background:rgba(200,169,110,0.3); border-color:#e8c080; }
+#puzfb { margin-top:15px; font-size:14px; font-weight:bold; min-height:20px; }
+#pclose { position:absolute; top:10px; right:15px; background:none; border:none; color:#888; font-size:20px; cursor:pointer; }
+
+/* NOTIFIKASI BESAR JUMPSCARE */
+#notif { position:fixed; top:30%; left:50%; transform:translate(-50%,-50%); font-family:'Creepster', cursive; font-size:28px; color:#fff; text-shadow:0 0 20px #ff0000; z-index:40; opacity:0; transition:0.3s; pointer-events:none; letter-spacing:4px; text-align:center; width:100%; }
+
+/* VISUAL EFFECTS */
+#vis { position:fixed; inset:0; background:rgba(80,0,120,0.2); mix-blend-mode:screen; opacity:0; pointer-events:none; z-index:5; transition:0.5s; }
+#fl { position:fixed; inset:0; background:rgba(255,200,150,0.4); opacity:0; pointer-events:none; z-index:6; }
+
+/* KONTROL VIRTUAL BARU (JOYSTICK & TOMBOL) */
+.ui-layer { display:none; }
+
+/* JOYSTICK ANALOG DI KIRI BAWAH */
+#joystick-zone { position:fixed; bottom:20px; left:20px; width:130px; height:130px; z-index:20; touch-action:none; }
+#joystick-base { width:110px; height:110px; background:rgba(20,20,20,0.5); border:2px solid rgba(200,169,110,0.5); border-radius:50%; position:absolute; bottom:10px; left:10px; display:flex; align-items:center; justify-content:center; }
+#joystick-stick { width:45px; height:45px; background:rgba(200,169,110,0.8); border-radius:50%; position:absolute; box-shadow:0 0 15px rgba(200,169,110,0.6); pointer-events:none; transition:transform 0.1s ease-out; }
+
+/* GROUP TOMBOL AKSI DI KANAN BAWAH */
+#action-group { position:fixed; bottom:20px; right:20px; display:flex; gap:15px; align-items:flex-end; z-index:20; }
+.btn-col { display:flex; flex-direction:column; gap:10px; }
+.btn-small { width:55px; height:55px; background:rgba(20,40,60,0.8); border:2px solid #4a8a9a; color:#aaddff; font-size:10px; font-weight:bold; display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer; border-radius:50%; }
+.btn-small:active { background:rgba(50,80,100,0.9); transform:scale(0.95); }
+
+#action-btn { width:80px; height:80px; background:rgba(150,20,20,0.8); border:2px solid #ff5555; color:#fff; font-size:18px; font-weight:bold; display:flex; align-items:center; justify-content:center; border-radius:50%; cursor:pointer; box-shadow:0 0 15px rgba(255,0,0,0.4); }
+#action-btn:active { transform:scale(0.95); background:rgba(200,50,50,0.9); }
+
+#skills { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; gap:10px; z-index:20; }
+.sk { width:45px; height:45px; background:rgba(10,5,0,0.8); border:2px solid #5a3a20; display:flex; align-items:center; justify-content:center; font-size:18px; position:relative; cursor:pointer; border-radius:8px;}
+.sk span { position:absolute; bottom:2px; right:4px; font-size:10px; color:#c8a96e; }
+.sk.cd { filter:grayscale(100%); opacity:0.4; pointer-events:none; }
+
+/* MINIMAP */
+#mm { position:fixed; top:20px; right:250px; width:120px; height:120px; background:rgba(0,0,0,0.8); border:2px solid #5a3a20; z-index:10; pointer-events:none; }
+@media (max-width: 800px) { #mm { display:none !important; } }
+
+/* LAYAR AKHIR */
+#end { position:fixed; inset:0; background:rgba(10,0,0,0.95); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:200; }
+#endtitle { font-family:'Creepster', cursive; font-size:50px; letter-spacing:6px; margin-bottom:15px; }
+#enddesc { font-family:'Special Elite', cursive; font-size:14px; margin-bottom:30px; text-align:center; color:#c8b8a0; max-width:80%; line-height:1.6; }
+
+/* MENU JEDA / PAUSE */
+#pause { position:fixed; inset:0; background:rgba(10,0,0,0.95); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:250; }
+.ptxt { font-family:'Creepster', cursive; font-size:40px; color:#c8a96e; letter-spacing:6px; margin-bottom:30px; text-shadow:0 0 15px rgba(200,169,110,0.5); }
+
+/* SPLASH SCREEN PRATAMA STUDIO */
+#splash { position:fixed; inset:0; background:#000; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 1s ease; cursor:pointer;}
+.plogo { width:120px; height:120px; margin-bottom:20px; animation:logoGlow 2s ease-in-out infinite alternate; pointer-events:none; }
+.ptext { font-family:'Share Tech Mono', monospace; font-size:26px; color:#c8a96e; letter-spacing:12px; text-indent:12px; animation:logoFade 2s ease-out forwards; text-shadow: 0 0 10px rgba(200,169,110,0.5); pointer-events:none;}
+.psub { font-family:'Share Tech Mono', monospace; font-size:12px; color:#888; letter-spacing:8px; text-indent:8px; margin-top:8px; animation:logoFade 2.5s ease-out forwards; pointer-events:none;}
+.pskip { position:absolute; bottom:30px; font-family:'Share Tech Mono', monospace; font-size:10px; color:#555; animation:blk 1.5s infinite; pointer-events:none; }
+
+@keyframes logoGlow { 0% { filter:drop-shadow(0 0 5px #ff2020); transform:scale(0.98); } 100% { filter:drop-shadow(0 0 20px #ff2020); transform:scale(1.02); } }
+@keyframes logoFade { 0% { opacity:0; transform:translateY(15px); } 100% { opacity:1; transform:translateY(0); } }
+
+@keyframes flk { 0%, 88%, 100% {opacity:1} 89% {opacity:.5} 91% {opacity:.9} 93% {opacity:.4} }
+@keyframes blk { 0%, 100% {opacity:1} 50% {opacity:0} }
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN PRATAMA STUDIO -->
+<div id="splash">
+  <svg class="plogo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="pgrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff5555" />
+        <stop offset="100%" stop-color="#550000" />
+      </linearGradient>
+    </defs>
+    <!-- Hexagon Frame -->
+    <polygon points="50,5 95,25 95,75 50,95 5,75 5,25" fill="none" stroke="#333" stroke-width="2"/>
+    <polygon points="50,10 88,28 88,72 50,90 12,72 12,28" fill="none" stroke="#111" stroke-width="1"/>
+    <!-- Stylized 'P' -->
+    <path d="M 35 25 L 65 25 A 20 20 0 0 1 65 65 L 45 65 L 45 80 L 35 80 Z" fill="url(#pgrad)" stroke="#ffaaaa" stroke-width="1"/>
+    <circle cx="50" cy="45" r="6" fill="#000" />
+  </svg>
+  <div class="ptext">PRATAMA</div>
+  <div class="psub">STUDIO</div>
+  <div class="pskip">KETUK UNTUK MELEWATI</div>
+</div>
+
+<canvas id="c"></canvas>
+
+<div id="hud" class="ui-layer">
+  <div class="hbar"><span class="hlbl">SANITY</span><div class="boxbar"><div class="fill" id="fill-san" style="width:100%"></div></div></div>
+  <div class="hbar"><span class="hlbl">ENERGY</span><div class="boxbar"><div class="fill" id="fill-ene" style="width:100%"></div></div></div>
+</div>
+
+<div id="room" class="ui-layer">📍 Lobby Utama</div>
+
+<div id="obj" class="ui-layer">
+  <div id="objlbl">MISI UTAMA</div>
+  <div id="objtxt">Ambil Senter di Meja Resepsionis</div>
+</div>
+
+<div id="inv" class="ui-layer">
+  <div id="invlbl">INVENTORY</div>
+  <div id="inv_fl" class="iitem">❌ Senter Tangan</div>
+  <div id="inv_fuse" class="iitem">❌ Sekering (Fuse)</div>
+  <div id="inv_akses" class="iitem">❌ Kartu Akses</div>
+  <div id="inv_bos" class="iitem">❌ Kunci Bos</div>
+  <div id="inv_segel" class="iitem">❌ Segel Void</div>
+</div>
+
+<div id="xh" class="ui-layer"></div>
+<div id="prompt" class="ui-layer">[E] INTERAKSI</div>
+
+<!-- KONTROL VIRTUAL (JOYSTICK) -->
+<div id="joystick-zone" class="ui-layer">
+  <div id="joystick-base">
+    <div id="joystick-stick"></div>
+  </div>
+</div>
+
+<!-- KONTROL VIRTUAL (AKSI) -->
+<div id="action-group" class="ui-layer">
+  <div class="btn-col">
+    <div class="btn-small" id="btn-q">Q<br>BUANG</div>
+    <div class="btn-small" id="btn-f">F<br>SENTER</div>
+  </div>
+  <div id="action-btn">E</div>
+</div>
+
+<div id="skills" class="ui-layer">
+  <div class="sk" id="sk1" onclick="useSkill(0)">🔮<span>1</span></div>
+  <div class="sk" id="sk2" onclick="useSkill(1)">👁<span>2</span></div>
+  <div class="sk" id="sk3" onclick="useSkill(2)">⚡<span>3</span></div>
+</div>
+
+<canvas id="mm" class="ui-layer" width="120" height="120"></canvas>
+
+<div id="story" onclick="doAction()" style="cursor:pointer;"><div id="stitle">Judul</div><div id="stext">Teks cerita...</div><div id="sbtn">[ KLIK DI SINI ATAU TEKAN E UNTUK LANJUT ]</div></div>
+
+<div id="puz">
+  <button id="pclose" onclick="closePuz()">✕</button>
+  <div id="puztitle">PUZZLE</div><div id="puzdesc">Deskripsi</div><div id="puzopts"></div><div id="puzfb"></div>
+</div>
+
+<div id="notif">Peringatan!</div><div id="vis"></div><div id="fl"></div>
+
+<!-- Menu Utama disembunyikan terlebih dahulu saat splash screen muncul -->
+<div id="menu" style="display:none;">
+  <div class="mtitle">VOID OFFICE</div>
+  <div id="menu-main">
+    <div class="msub">BERTAHAN ATAU MENJADI BAGIAN DARI MEREKA</div>
+    <button class="mbtn" onclick="showMenu('diff')">▶ MAIN</button>
+    <button class="mbtn" onclick="showMenu('opt')">▶ PENGATURAN</button>
+    <button class="mbtn" onclick="window.open('https://lynk.id/rahwana', '_blank')">▶ TENTANG KAMI</button>
+  </div>
+  <div id="menu-diff" style="display:none; text-align:center;">
+    <div class="msub" style="color:#e8d080;">PILIH TINGKAT KESULITAN</div>
+    <button class="mbtn" onclick="startWithDiff(1)" style="border-color:#5aff5a; color:#5aff5a;">MUDAH</button>
+    <button class="mbtn" onclick="startWithDiff(2)" style="border-color:#e8d080; color:#e8d080;">NORMAL</button>
+    <button class="mbtn" onclick="startWithDiff(3)" style="border-color:#ff3333; color:#ff3333;">SUSAH</button>
+    <button class="mbtn" style="margin-top:20px; border-color:#888; color:#888;" onclick="showMenu('main')">KEMBALI</button>
+  </div>
+  <div id="menu-opt" style="display:none; text-align:center;">
+    <div class="msub" style="color:#e8d080;">PENGATURAN</div>
+    <p style="color:#aaa; font-size:12px; margin-bottom:10px;">Sensitivitas Kamera Sentuh (Geser)</p>
+    <input type="range" id="sens" min="1" max="10" value="5">
+    <button class="mbtn" style="margin-top:20px; border-color:#888; color:#888;" onclick="showMenu('main')">KEMBALI</button>
+  </div>
+  <div class="minfo" id="minfo">
+    <strong>KONTROL BARU:</strong><br>Joystick Kiri = Berjalan<br>Geser Sisi Kanan = Melihat Sekitar<br>Tombol E (Kanan) = Ambil / Buka Pintu
+  </div>
+</div>
+
+<div id="end">
+  <div id="endtitle" style="color:#ff2020; text-shadow:0 0 20px #ff0000;">GAME OVER</div>
+  <div id="enddesc">Kegelapan menelan pikiranmu.</div>
+  <button class="mbtn" onclick="location.reload()">▶ COBA LAGI</button>
+</div>
+
+<!-- MENU JEDA -->
+<div id="pause">
+  <div id="pause-main" style="display:flex; flex-direction:column; align-items:center;">
+    <div class="ptxt">JEDA</div>
+    <button class="mbtn" onclick="togglePause()">▶ LANJUTKAN</button>
+    <button class="mbtn" onclick="location.reload()">▶ ULANGI</button>
+    <button class="mbtn" onclick="showPauseOpt(true)">▶ PENGATURAN</button>
+    <button class="mbtn" onclick="location.reload()">▶ MENU UTAMA</button>
+  </div>
+  <div id="pause-opt" style="display:none; flex-direction:column; align-items:center;">
+    <div class="msub" style="color:#e8d080;">PENGATURAN</div>
+    <p style="color:#aaa; font-size:12px; margin-bottom:10px;">Sensitivitas Kamera Sentuh (Geser)</p>
+    <input type="range" id="sens-pause" min="1" max="10" value="5">
+    <button class="mbtn" style="margin-top:20px; border-color:#888; color:#888;" onclick="showPauseOpt(false)">KEMBALI</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ==========================================
+// 0. LOGIKA SPLASH SCREEN
+// ==========================================
+window.addEventListener('load', () => {
+    const splash = document.getElementById('splash');
+    let splashDone = false;
+    
+    // Fungsi untuk mengakhiri splash screen
+    const finishSplash = () => {
+        if(splashDone) return;
+        splashDone = true;
+        splash.style.opacity = '0'; // Transisi memudar
+        setTimeout(() => {
+            splash.style.display = 'none';
+            document.getElementById('menu').style.display = 'flex'; // Munculkan Menu
+        }, 800); 
+    };
+
+    // Splash akan hilang sendiri dalam 3 detik, atau saat diketuk
+    setTimeout(finishSplash, 3000); 
+    splash.addEventListener('click', finishSplash);
+    splash.addEventListener('touchstart', finishSplash, {passive: true});
+});
+
+// ==========================================
+// 1. SETUP ENGINE & SCENE
+// ==========================================
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x010101);
+
+// ==========================================
+// 1.5. SOUND ENGINE (SYNTHESIZER OFFLINE)
+// ==========================================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const SFX = {
+    bgmNode: null, humNode: null,
+    init: function() {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        this.playBGM();
+    },
+    play: function(type) {
+        if(audioCtx.state === 'suspended') return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        if (type === 'step') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(80, t);
+            osc.frequency.exponentialRampToValueAtTime(10, t + 0.1);
+            gain.gain.setValueAtTime(0.3, t); gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            osc.start(t); osc.stop(t + 0.1);
+        } else if (type === 'click') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, t);
+            gain.gain.setValueAtTime(0.1, t); gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            osc.start(t); osc.stop(t + 0.1);
+        } else if (type === 'error') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t);
+            gain.gain.setValueAtTime(0.2, t); gain.gain.linearRampToValueAtTime(0.01, t + 0.3);
+            osc.start(t); osc.stop(t + 0.3);
+        } else if (type === 'success') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(440, t);
+            osc.frequency.setValueAtTime(554, t + 0.1); osc.frequency.setValueAtTime(659, t + 0.2);
+            gain.gain.setValueAtTime(0.1, t); gain.gain.linearRampToValueAtTime(0, t + 0.4);
+            osc.start(t); osc.stop(t + 0.4);
+        } else if (type === 'scare') {
+            osc.type = 'square'; osc.frequency.setValueAtTime(800, t);
+            osc.frequency.exponentialRampToValueAtTime(100, t + 0.5);
+            gain.gain.setValueAtTime(0.5, t); gain.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+            const osc2 = audioCtx.createOscillator(); osc2.type = 'sawtooth';
+            osc2.frequency.setValueAtTime(2000, t); osc2.frequency.exponentialRampToValueAtTime(500, t+0.5);
+            osc2.connect(gain); osc2.start(t); osc2.stop(t+0.5);
+            osc.start(t); osc.stop(t + 0.5);
+        }
+    },
+    playBGM: function() {
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 45;
+        const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.2; 
+        const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 10;
+        lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        gain.gain.value = 0.4;
+        osc.start(); lfo.start();
+        this.bgmNode = { osc, gain, lfo };
+    },
+    playHum: function() {
+        if(this.humNode) return;
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = 'triangle'; osc.frequency.value = 120;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 2.0); 
+        osc.start();
+        this.humNode = { osc, gain };
+        if(this.bgmNode) this.bgmNode.lfo.frequency.value = 0.8;
+    }
+};
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x010101, 1, 15);
+const cam = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 50);
+scene.add(cam);
+
+window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    cam.aspect = window.innerWidth / window.innerHeight;
+    cam.updateProjectionMatrix();
+});
+
+// ==========================================
+// 2. STATE & KONTROL MULTI-TOUCH
+// ==========================================
+const G = {
+    running: false, over: false, won: false, powerOn: false,
+    px: 25, pz: 46, yaw: 0, pitch: 0,
+    sanity: 100, energy: 100, cd: [0, 0, 0],
+    inv: [], room: 'Lobby', nearObj: null, nearDoor: null,
+    inStory: false, storyQ: [], inPuz: false, vision: false,
+    ghosts: [], diffMult: 1.0, sensMult: 0.005,
+    hasFlashlight: false, flOn: false, flMesh: null, flSpot: null,
+    ambLight: null 
+};
+const K = { w:false, a:false, s:false, d:false };
+
+let joyX = 0, joyY = 0, joyActive = false, joyTouchId = null;
+const joyBase = document.getElementById('joystick-base');
+const joyStick = document.getElementById('joystick-stick');
+let isDragging = false, lastCamX = 0, lastCamY = 0, camTouchId = null;
+
+let isPaused = false;
+function togglePause() {
+    if (!G.running || G.over || G.won) return;
+    isPaused = !isPaused;
+    document.getElementById('pause').style.display = isPaused ? 'flex' : 'none';
+    showPauseOpt(false);
+    SFX.play('click');
+}
+function showPauseOpt(show) {
+    document.getElementById('pause-main').style.display = show ? 'none' : 'flex';
+    document.getElementById('pause-opt').style.display = show ? 'flex' : 'none';
+}
+
+function showMenu(id) {
+    document.getElementById('menu-main').style.display = id === 'main' ? 'block' : 'none';
+    document.getElementById('menu-diff').style.display = id === 'diff' ? 'block' : 'none';
+    document.getElementById('menu-opt').style.display = id === 'opt' ? 'block' : 'none';
+    document.getElementById('minfo').style.display = id === 'main' ? 'block' : 'none';
+}
+
+document.getElementById('sens').addEventListener('input', e => { G.sensMult = e.target.value * 0.001; document.getElementById('sens-pause').value = e.target.value; });
+document.getElementById('sens-pause').addEventListener('input', e => { G.sensMult = e.target.value * 0.001; document.getElementById('sens').value = e.target.value; });
+
+// Logika Tombol Back Android (History API)
+window.addEventListener('popstate', (e) => {
+    if (G.running && !G.over && !G.won) {
+        togglePause();
+        history.pushState({page: 'game'}, ''); // Menahan agar browser tidak tertutup
+    }
+});
+
+function startWithDiff(diff) { 
+    G.diffMult = diff === 1 ? 0.6 : (diff === 2 ? 1.0 : 1.5); 
+    history.pushState({page: 'game'}, ''); // Set state history saat game mulai
+    startGame(); 
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(e=>{}); } catch(err) {}
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(e=>{});
+}
+
+window.addEventListener('keydown', e => {
+    if (!G.running) return;
+    let key = (e.key || '').toLowerCase(); let code = e.code || '';
+    if (key === 'escape') { togglePause(); return; }
+    if (key === 'w' || code === 'KeyW' || code === 'ArrowUp') K.w = true;
+    if (key === 's' || code === 'KeyS' || code === 'ArrowDown') K.s = true;
+    if (key === 'a' || code === 'KeyA' || code === 'ArrowLeft') K.a = true;
+    if (key === 'd' || code === 'KeyD' || code === 'ArrowRight') K.d = true;
+    if (key === 'e' || code === 'KeyE' || key === ' ') doAction();
+    if (key === 'f' || code === 'KeyF') toggleFlashlight();
+    if (key === 'q' || code === 'KeyQ') dropFlashlight();
+    if (key === '1' || code === 'Digit1') useSkill(0);
+    if (key === '2' || code === 'Digit2') useSkill(1);
+    if (key === '3' || code === 'Digit3') useSkill(2);
+});
+window.addEventListener('keyup', e => {
+    let key = (e.key || '').toLowerCase(); let code = e.code || '';
+    if (key === 'w' || code === 'KeyW' || code === 'ArrowUp') K.w = false;
+    if (key === 's' || code === 'KeyS' || code === 'ArrowDown') K.s = false;
+    if (key === 'a' || code === 'KeyA' || code === 'ArrowLeft') K.a = false;
+    if (key === 'd' || code === 'KeyD' || code === 'ArrowRight') K.d = false;
+});
+window.addEventListener('blur', () => { K.w = false; K.a = false; K.s = false; K.d = false; resetJoy(); });
+
+function bindUIBtn(id, keyMap) {
+    const btn = document.getElementById(id); if (!btn) return;
+    const press = (e) => { e.preventDefault(); K[keyMap] = true; btn.classList.add('active'); };
+    const release = (e) => { e.preventDefault(); K[keyMap] = false; btn.classList.remove('active'); };
+    btn.addEventListener('mousedown', press); btn.addEventListener('touchstart', press, {passive:false});
+    btn.addEventListener('mouseup', release); btn.addEventListener('touchend', release); 
+    btn.addEventListener('mouseleave', release); btn.addEventListener('touchcancel', release);
+}
+bindUIBtn('btn-w', 'w'); bindUIBtn('btn-s', 's'); bindUIBtn('btn-a', 'a'); bindUIBtn('btn-d', 'd');
+document.getElementById('action-btn').addEventListener('mousedown', (e)=>{ e.preventDefault(); doAction(); });
+document.getElementById('action-btn').addEventListener('touchstart', (e)=>{ e.preventDefault(); doAction(); }, {passive:false});
+document.getElementById('btn-f').addEventListener('mousedown', toggleFlashlight); document.getElementById('btn-f').addEventListener('touchstart', toggleFlashlight, {passive:false});
+document.getElementById('btn-q').addEventListener('mousedown', dropFlashlight); document.getElementById('btn-q').addEventListener('touchstart', dropFlashlight, {passive:false});
+
+function updateJoyPos(clientX, clientY) {
+    let rect = joyBase.getBoundingClientRect();
+    let centerX = rect.left + rect.width / 2; let centerY = rect.top + rect.height / 2;
+    let dx = clientX - centerX; let dy = clientY - centerY;
+    let maxR = rect.width / 2 - 20; 
+    let dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyStick.style.transition = 'none'; joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyX = dx / maxR; joyY = dy / maxR;
+}
+function resetJoy() {
+    joyActive = false; joyTouchId = null;
+    joyStick.style.transition = 'transform 0.1s ease-out'; joyStick.style.transform = `translate(0px, 0px)`;
+    joyX = 0; joyY = 0;
+}
+
+joyBase.addEventListener('mousedown', e => { joyActive = true; updateJoyPos(e.clientX, e.clientY); e.stopPropagation(); });
+window.addEventListener('mousemove', e => { 
+    if (joyActive && !e.touches) updateJoyPos(e.clientX, e.clientY); 
+    if (isDragging && !e.touches && G.running && !G.inPuz && !G.inStory) {
+        G.yaw -= (e.clientX - lastCamX) * G.sensMult; G.pitch -= (e.clientY - lastCamY) * G.sensMult;
+        G.pitch = Math.max(-1.2, Math.min(1.2, G.pitch)); lastCamX = e.clientX; lastCamY = e.clientY;
+    }
+});
+window.addEventListener('mouseup', e => { resetJoy(); isDragging = false; });
+document.addEventListener('mousedown', e => {
+    if(e.target.closest('.ui-layer') && e.target.tagName !== 'CANVAS') return;
+    isDragging = true; lastCamX = e.clientX; lastCamY = e.clientY;
+});
+
+document.addEventListener('touchstart', e => {
+    if(e.target.closest('#action-group') || e.target.closest('#skills')) return;
+    for (let i=0; i<e.changedTouches.length; i++) {
+        let t = e.changedTouches[i];
+        let joyRect = document.getElementById('joystick-zone').getBoundingClientRect();
+        if (t.clientX >= joyRect.left && t.clientX <= joyRect.right && t.clientY >= joyRect.top && t.clientY <= joyRect.bottom) {
+            if (joyTouchId === null) { e.preventDefault(); joyTouchId = t.identifier; joyActive = true; updateJoyPos(t.clientX, t.clientY); }
+        } else if (camTouchId === null && (!e.target.closest('.ui-layer') || e.target.tagName === 'CANVAS')) {
+            e.preventDefault(); camTouchId = t.identifier; isDragging = true; lastCamX = t.clientX; lastCamY = t.clientY;
+        }
+    }
+}, {passive:false});
+
+document.addEventListener('touchmove', e => {
+    for (let i=0; i<e.changedTouches.length; i++) {
+        let t = e.changedTouches[i];
+        if (joyActive && t.identifier === joyTouchId) { e.preventDefault(); updateJoyPos(t.clientX, t.clientY); }
+        if (isDragging && t.identifier === camTouchId && G.running && !G.inPuz && !G.inStory) {
+            e.preventDefault();
+            G.yaw -= (t.clientX - lastCamX) * G.sensMult; G.pitch -= (t.clientY - lastCamY) * G.sensMult;
+            G.pitch = Math.max(-1.2, Math.min(1.2, G.pitch));
+            lastCamX = t.clientX; lastCamY = t.clientY;
+        }
+    }
+}, {passive:false});
+
+document.addEventListener('touchend', e => {
+    for (let i=0; i<e.changedTouches.length; i++) {
+        let t = e.changedTouches[i];
+        if (t.identifier === joyTouchId) resetJoy();
+        if (t.identifier === camTouchId) { isDragging = false; camTouchId = null; }
+    }
+});
+document.addEventListener('touchcancel', e => {
+    for (let i=0; i<e.changedTouches.length; i++) {
+        let t = e.changedTouches[i];
+        if (t.identifier === joyTouchId) resetJoy();
+        if (t.identifier === camTouchId) { isDragging = false; camTouchId = null; }
+    }
+});
+
+// ==========================================
+// 3. PEMBANGUNAN MAP & OBJEK FISIK
+// ==========================================
+const WALLS = [], DOORS = [], OBJS = [], LIGHTS = [], ROOMS = [];
+
+function mkMat(color, rough=0.8) { return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.1 }); }
+function addWall(x, z, w, d, col) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 3.2, d), mkMat(col));
+    mesh.position.set(x, 1.6, z); scene.add(mesh); WALLS.push({ x, z, hw: w/2, hd: d/2 });
+}
+
+function addLight(x, z, col, int) {
+    const g = new THREE.Group();
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.3), mkMat(0x333333)); housing.position.set(0, 0, 0); g.add(housing);
+    const neonMat = new THREE.MeshBasicMaterial({color: int > 0.1 ? col : 0x222222});
+    const neon = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 8), neonMat); neon.rotation.z = Math.PI/2; neon.position.set(0, -0.04, 0); g.add(neon);
+    g.position.set(x, 3.17, z); scene.add(g);
+    const l = new THREE.PointLight(col, int, 12); l.position.set(x, 2.8, z); scene.add(l);
+    LIGHTS.push({ l, neonMat, base: int, t: Math.random() * 100 });
+}
+
+function addDoor(x, z, length, axis, color, locked=false, req='', reqName='', openDir=1) {
+    const pivot = new THREE.Group();
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?length:0.1, 2.5, axis==='z'?length:0.1), mkMat(locked?0x4a1010:0x3a2515));
+    if (axis === 'x') {
+        pivot.position.set(x - length/2, 0, z); panel.position.set(length/2, 1.25, 0); 
+        WALLS.push({x, z, hw: length/2, hd: 0.15, isDoor:true});
+    } else {
+        pivot.position.set(x, 0, z - length/2); panel.position.set(0, 1.25, length/2); 
+        WALLS.push({x, z, hw: 0.15, hd: length/2, isDoor:true});
+    }
+    pivot.add(panel); scene.add(pivot);
+
+    const scGrp = new THREE.Group();
+    const scBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.3, 0.05), mkMat(0x222222));
+    const scMat = new THREE.MeshBasicMaterial({color: locked ? 0xff0000 : 0x00ff00});
+    const scLight = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.06), scMat); scLight.position.y = 0.1;
+    scGrp.add(scBody); scGrp.add(scLight);
+    
+    let scX = x, scZ = z;
+    if (axis === 'x') { scX = x + length/2 + 0.3; scZ = z + 0.1; scGrp.rotation.y = 0; }
+    else { scZ = z + length/2 + 0.3; scX = x + 0.1; scGrp.rotation.y = Math.PI/2; }
+    scGrp.position.set(scX, 1.5, scZ); scene.add(scGrp);
+    DOORS.push({ pivot, wallIndex: WALLS.length - 1, axis, x, z, open: false, locked, req, reqName, scannerMat: scMat, openDir });
+}
+
+function addObj(id, x, z, name, text, puzId, type, rotY=0, customY=null) {
+    const g = new THREE.Group(); let oy = 1.0;
+    if (customY !== null) oy = customY;
+    
+    if (type === 'pc') {
+        if(customY === null) oy = 0.75; 
+        const m = mkMat(0x111111), s = mkMat(0x333333);
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.05), m); mon.position.set(0, 0.25, 0); g.add(mon);
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.31, 0.06), new THREE.MeshBasicMaterial({color:0x0044aa})); scr.position.set(0, 0.25, 0); g.add(scr);
+        const leher = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.1), m); leher.position.set(0, 0.05, 0); g.add(leher);
+        const alas = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.2), m); alas.position.set(0, 0, 0); g.add(alas);
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.02, 0.15), s); kb.position.set(0, 0, 0.2); g.add(kb);
+        const cpu = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.4), m); cpu.position.set(-0.4, 0.2, 0); g.add(cpu);
+    } else if (type === 'cabinet') {
+        if(customY === null) oy = 1.25; 
+        const cMat = mkMat(0x3a3a3a, 0.5);
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.5, 0.8), cMat)); 
+        for(let i=0; i<4; i++) {
+            const drawer = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.05), mkMat(0x555555)); drawer.position.set(0, -0.9 + i*0.6, 0.41); g.add(drawer);
+        }
+        WALLS.push({x, z, hw:0.5, hd:0.4});
+    } else if (type === 'safe') {
+        if(customY === null) oy = 0.35; 
+        const besi = mkMat(0x333333, 0.5);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.05), besi); back.position.set(0, 0, -0.325); g.add(back);
+        const left = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 0.65), besi); left.position.set(-0.325, 0, 0.025); g.add(left);
+        const right = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 0.65), besi); right.position.set(0.325, 0, 0.025); g.add(right);
+        const topW = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.65), besi); topW.position.set(0, 0.325, 0.025); g.add(topW);
+        const botW = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.65), besi); botW.position.set(0, -0.325, 0.025); g.add(botW);
+        
+        const doorPivot = new THREE.Group(); doorPivot.position.set(-0.35, 0, 0.35); 
+        const pintu = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.05), mkMat(0x444444)); pintu.position.set(0.35, 0, 0); 
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.2, 0.02), mkMat(0x111111)); panel.position.set(0.5, 0, 0.03); pintu.add(panel);
+        doorPivot.add(pintu); g.add(doorPivot); g.userData = { door: doorPivot };
+        WALLS.push({x, z, hw:0.4, hd:0.4});
+    } else if (type === 'paper') {
+        if(customY === null) oy = 0.82; 
+        const paperGrp = new THREE.Group();
+        const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.4), new THREE.MeshStandardMaterial({color: 0xffffee, roughness: 0.9}));
+        const stain = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.1), new THREE.MeshBasicMaterial({color: 0x880000})); stain.position.set(0.05, 0, 0.1); 
+        paperGrp.add(sheet); paperGrp.add(stain); g.add(paperGrp);
+    } else if (type === 'altar') {
+        if(customY === null) oy = 0.1; 
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.1, 16), mkMat(0x220000)));
+        const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.4, 16), new THREE.MeshBasicMaterial({color:0xff0000, side:THREE.DoubleSide})); ring.rotation.x = -Math.PI/2; ring.position.y = 0.1; g.add(ring);
+    } else if (type === 'fuse') {
+        if(customY === null) oy = 0.82;
+        const fuseGrp = new THREE.Group();
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 8), new THREE.MeshStandardMaterial({color:0xff5555, transparent:true, opacity:0.8})); glass.rotation.z = Math.PI/2;
+        const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 8), mkMat(0xaaaaaa, 0.3)); cap1.rotation.z = Math.PI/2; cap1.position.x = 0.1;
+        const cap2 = cap1.clone(); cap2.position.x = -0.1;
+        fuseGrp.add(glass); fuseGrp.add(cap1); fuseGrp.add(cap2); g.add(fuseGrp);
+    } else if (type === 'card') {
+        if(customY === null) oy = 0.72;
+        const cardGrp = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.3), mkMat(0xdddddd));
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.021, 0.05), mkMat(0x111111)); stripe.position.z = -0.1;
+        cardGrp.add(base); cardGrp.add(stripe); g.add(cardGrp);
+    } else if (type === 'key') {
+        if(customY === null) oy = 0.82;
+        const keyGrp = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 8), mkMat(0xffaa00, 0.3)); shaft.rotation.x = Math.PI/2;
+        const bow = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.02, 8, 16), mkMat(0xffaa00, 0.3)); bow.position.z = -0.1;
+        const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.08, 0.06), mkMat(0xffaa00, 0.3)); teeth.position.set(0, -0.04, 0.05);
+        keyGrp.add(shaft); keyGrp.add(bow); keyGrp.add(teeth); g.add(keyGrp);
+    } else if (type === 'segel') {
+        if(customY === null) oy = 0.35;
+        const segelGrp = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 12), mkMat(0x222222));
+        const rune = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 6), new THREE.MeshStandardMaterial({color: 0xff0000, emissive: 0xff0000}));
+        segelGrp.add(disc); segelGrp.add(rune); g.add(segelGrp);
+    } else if (type === 'genset') {
+        if(customY === null) oy = 1.0; 
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(1, 2, 0.5), mkMat(0x222222)));
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.05), mkMat(0x111111)); panel.position.set(0, 0.2, 0.26); g.add(panel);
+        WALLS.push({x, z, hw:0.5, hd:0.25});
+    }
+
+    g.position.set(x, oy, z); g.rotation.y = rotY; scene.add(g);
+    
+    if (type !== 'flashlight') {
+        let lcol = puzId ? 0xffcc00 : (type==='paper' ? 0xffffff : 0x00ccff);
+        const l = new THREE.PointLight(lcol, type==='paper'?1.5:0.5, type==='paper'?2.5:1.5); 
+        l.position.set(x, oy + 0.5, z); scene.add(l);
+        OBJS.push({ id, x, z, name, text, puzId, mesh: g, light: l, done: false, oy: oy, type });
+    }
+}
+
+// FURNITUR UMUM
+function addChair(x, z, rotY=0) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.5), mkMat(0x111111))); 
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.1), mkMat(0x111111)); back.position.set(0, 0.45, -0.2); g.add(back);
+    g.position.set(x, 0.2, z); g.rotation.y = rotY; scene.add(g); WALLS.push({x, z, hw:0.25, hd:0.25});
+}
+function addSofa(x, z, rotY=0) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 0.8), mkMat(0x2a1010)));
+    const punggung = new THREE.Mesh(new THREE.BoxGeometry(2, 0.6, 0.2), mkMat(0x2a1010)); punggung.position.set(0, 0.5, -0.3); g.add(punggung);
+    const lenganL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.8), mkMat(0x1a0505)); lenganL.position.set(-0.9, 0.4, 0); g.add(lenganL);
+    const lenganR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.8), mkMat(0x1a0505)); lenganR.position.set(0.9, 0.4, 0); g.add(lenganR);
+    g.position.set(x, 0.2, z); g.rotation.y = rotY; scene.add(g); WALLS.push({x, z, hw:1, hd:0.4});
+}
+function addPlant(x, z) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.5), mkMat(0x222222)));
+    const daun = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.0, 0.7), mkMat(0x113311)); daun.position.y = 0.8; g.add(daun);
+    g.position.set(x, 0.3, z); scene.add(g); WALLS.push({x, z, hw:0.35, hd:0.35});
+}
+function addVending(x, z, rotY=0) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.0, 0.8), mkMat(0x551111)));
+    const kaca = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 0.05), new THREE.MeshBasicMaterial({color:0xffddaa})); kaca.position.set(0, 0.2, 0.4); g.add(kaca);
+    g.position.set(x, 1.0, z); g.rotation.y = rotY; scene.add(g); WALLS.push({x, z, hw:0.6, hd:0.4}); addLight(x, z, 0xffddaa, 0.8);
+}
+function addDecoPC(x, z, rotY=0) {
+    const g = new THREE.Group(); const m = mkMat(0x111111), s = mkMat(0x333333);
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.05), m); mon.position.set(0, 0.25, 0); g.add(mon);
+    const scr = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.31, 0.06), new THREE.MeshBasicMaterial({color:0x001122})); scr.position.set(0, 0.25, 0); g.add(scr);
+    const leher = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.1), m); leher.position.set(0, 0.05, 0); g.add(leher);
+    const alas = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.2), m); alas.position.set(0, 0, 0); g.add(alas);
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.02, 0.15), s); kb.position.set(0, 0, 0.2); g.add(kb);
+    const cpu = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.4), m); cpu.position.set(-0.4, 0.2, 0); g.add(cpu);
+    g.position.set(x, 0.75, z); g.rotation.y = rotY; scene.add(g);
+}
+
+function buildWorld() {
+    const amb = new THREE.AmbientLight(0x040406, 0.15); 
+    scene.add(amb); G.ambLight = amb; 
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(50,50), mkMat(0x111111)); floor.rotation.x = -Math.PI/2; floor.position.set(25, 0, 25); scene.add(floor);
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(50,50), mkMat(0x050505)); ceil.rotation.x = Math.PI/2; ceil.position.set(25, 3.2, 25); scene.add(ceil);
+
+    const W = 0x1a1a1d; 
+    
+    // Tembok Luar
+    addWall(25, 0, 50, 0.4, W); addWall(25, 50, 50, 0.4, W); addWall(0, 25, 0.4, 50, W); addWall(50, 25, 0.4, 50, W);
+    addWall(10, 40, 20, 0.4, W); addWall(40, 40, 20, 0.4, W); 
+
+    // 1. LOBBY
+    ROOMS.push({name:'Lobby Utama', x1:20, z1:40, x2:30, z2:50});
+    addWall(20, 45, 0.4, 10, W); addWall(30, 45, 0.4, 10, W); 
+    addWall(22.15, 40, 4.3, 0.4, W); addWall(27.85, 40, 4.3, 0.4, W); 
+    addDoor(25, 40, 1.4, 'x', W, false, '', '', -1); 
+    
+    const mejaLobby = new THREE.Mesh(new THREE.BoxGeometry(4, 0.8, 1.2), mkMat(0x3a2010)); mejaLobby.position.set(25, 0.4, 43); scene.add(mejaLobby); WALLS.push({x:25, z:43, hw:2, hd:0.6});
+    addObj('memo1', 23.5, 43, 'Memo Penting', '"KODE PC ADMIN: 4321. Segel Void aman di dalam brankas. Jangan sampai makhluk itu keluar."', '', 'paper', 0, 0.82);
+    addSofa(22, 48, Math.PI/4); addSofa(28, 48, -Math.PI/4); addPlant(21.5, 41.5); addPlant(28.5, 41.5); 
+    addLight(25, 45, 0xffddaa, 0.4); 
+
+    // SENTER
+    const flGrp = new THREE.Group();
+    const flBody = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 16), mkMat(0x777777, 0.4, 0.8)); flBody.rotation.x = Math.PI/2;
+    const flHead = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.15, 16), mkMat(0x111111)); flHead.rotation.x = Math.PI/2; flHead.position.z = -0.2;
+    flGrp.add(flBody); flGrp.add(flHead);
+    const spot = new THREE.SpotLight(0xffffee, 0, 40, Math.PI/6, 0.5, 1.5); spot.position.set(0, 0, -0.2); spot.target.position.set(0, 0, -1);
+    flGrp.add(spot); flGrp.add(spot.target);
+    const flAura = new THREE.PointLight(0xffffff, 1.0, 2); flAura.position.set(0, 0.2, 0); flGrp.add(flAura); flAura.name = 'aura';
+    
+    flGrp.position.set(26.5, 0.85, 43); scene.add(flGrp); G.flMesh = flGrp; G.flSpot = spot;
+    OBJS.push({ id:'senter_id', x:26.5, z:43, name:'Senter Besi', text:'Tekan E untuk Ambil', type:'flashlight', mesh:flGrp, oy:0.85 });
+
+    // 2. LORONG UTAMA
+    ROOMS.push({name:'Lorong Gelap', x1:23, z1:10, x2:27, z2:40});
+    addVending(26.5, 25, -Math.PI/2); addPlant(23.5, 30); addPlant(26.5, 15);
+    addLight(25, 30, 0xff5555, 0.2); addLight(25, 15, 0xff5555, 0.2); 
+
+    // 3. ADMIN & TOILET
+    ROOMS.push({name:'Ruang Admin', x1:8, z1:25, x2:23, z2:40});
+    ROOMS.push({name:'Toilet Karyawan', x1:0, z1:25, x2:8, z2:40});
+    addWall(11.5, 25, 23, 0.4, W); 
+    addWall(23, 37.1, 0.4, 5.8, W); addWall(23, 28.9, 0.4, 7.8, W); addDoor(23, 33.5, 1.4, 'z', W, false, '', '', -1); 
+    addWall(8, 35.35, 0.4, 9.3, W); addWall(8, 27.15, 0.4, 4.3, W); addDoor(8, 30, 1.4, 'z', W, false, '', '', 1); 
+    
+    addWall(4, 26, 0.2, 2, W); addWall(4, 30, 0.2, 2, W); addWall(4, 34, 0.2, 2, W); 
+    addWall(2, 29, 4, 0.2, W); addWall(2, 33, 4, 0.2, W); addWall(2, 37, 4, 0.2, W); 
+    for(let z=27; z<=35; z+=4) {
+        const bowl = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.8), mkMat(0xdddddd)); bowl.position.set(1.5, 0.2, z); scene.add(bowl); WALLS.push({x:1.5, z:z, hw:0.3, hd:0.4});
+    }
+    const wastafel = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 4), mkMat(0xcccccc)); wastafel.position.set(7.5, 0.4, 35); scene.add(wastafel); WALLS.push({x:7.5, z:35, hw:0.5, hd:2});
+    addObj('toilet_note', 1.5, 35, 'Memo Berdarah', '"Sandi PC Admin diubah jadi: 8008. Jangan sampai orang lain tahu!"', '', 'paper', Math.PI/4, 0.41); 
+
+    for(let i=12; i<=20; i+=3) {
+        const m1 = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 1), mkMat(0x4a4a4a)); m1.position.set(i, 0.35, 26); scene.add(m1); WALLS.push({x:i, z:26, hw:1, hd:0.5});
+        const sekat1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 0.1), mkMat(0x224455)); sekat1.position.set(i, 0.75, 25.4); scene.add(sekat1); WALLS.push({x:i, z:25.4, hw:1.1, hd:0.05});
+        addChair(i, 27, 0); 
+        if(i===12) addObj('pc_admin', 12, 26, 'PC Utama', 'Butuh Daya Listrik.', 'pcomp', 'pc', 0, 0.71);
+        else addDecoPC(i, 26, 0); 
+    }
+    for(let i=12; i<=20; i+=3) {
+        const m2 = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 1), mkMat(0x4a4a4a)); m2.position.set(i, 0.35, 38); scene.add(m2); WALLS.push({x:i, z:38, hw:1, hd:0.5});
+        const sekat2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 0.1), mkMat(0x224455)); sekat2.position.set(i, 0.75, 38.6); scene.add(sekat2); WALLS.push({x:i, z:38.6, hw:1.1, hd:0.05});
+        addChair(i, 37, Math.PI); addDecoPC(i, 38, Math.PI); 
+    }
+
+    addLight(15, 30, 0xffffff, 0); addLight(15, 36, 0xffffff, 0); 
+
+    // 4. ARSIP & GENSET
+    ROOMS.push({name:'Ruang Arsip', x1:27, z1:25, x2:42, z2:40});
+    ROOMS.push({name:'Ruang Server/Genset', x1:42, z1:25, x2:50, z2:40});
+    
+    addWall(34.5, 25, 15, 0.4, W); 
+    addWall(43.65, 25, 3.3, 0.4, W); addWall(48.35, 25, 3.3, 0.4, W); addDoor(46, 25, 1.4, 'x', W, false, '', '', 1); 
+    addWall(27, 37.1, 0.4, 5.8, W); addWall(27, 28.9, 0.4, 7.8, W); addDoor(27, 33.5, 1.4, 'z', W, true, 'inv_akses', 'KARTU AKSES', 1); 
+    addWall(42, 32.5, 0.4, 15, W);
+
+    for(let x=31; x<=39; x+=4) { 
+        if(x !== 39) {
+            const r1 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.5, 0.8), mkMat(0x2a2a2a)); r1.position.set(x, 1.25, 27); scene.add(r1); WALLS.push({x:x, z:27, hw:0.75, hd:0.4}); 
+            const r2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.5, 0.8), mkMat(0x2a2a2a)); r2.position.set(x, 1.25, 38); scene.add(r2); WALLS.push({x:x, z:38, hw:0.75, hd:0.4}); 
+        }
+    }
+    addObj('laci_arsip', 39, 38, 'Lemari Rahasia', 'Sandi standar pabrik.', 'parchive', 'cabinet', Math.PI); 
+
+    const mSort = new THREE.Mesh(new THREE.BoxGeometry(4, 0.8, 2), mkMat(0x3a3a3a)); mSort.position.set(34, 0.4, 32); scene.add(mSort); WALLS.push({x:34, z:32, hw:2, hd:1});
+    const boxK = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), mkMat(0x8B5A2B)); boxK.position.set(36, 0.4, 34); scene.add(boxK); WALLS.push({x:36, z:34, hw:0.4, hd:0.4});
+    
+    addObj('panel_genset', 49, 30, 'Panel Listrik Utama', 'Mati. Butuh sekering (Fuse).', 'pgenset', 'genset', -Math.PI/2);
+    for(let z=28; z<=38; z+=3) {
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.8, 1.5), mkMat(0x111111)); rack.position.set(45, 1.4, z); scene.add(rack); WALLS.push({x:45, z:z, hw:0.75, hd:0.75});
+        const blink = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial({color:0x00ff00})); blink.position.set(44.2, 2.0, z); scene.add(blink);
+    }
+    
+    addLight(34, 32, 0xffffff, 0); addLight(34, 28, 0xffffff, 0); addLight(46, 30, 0xffffff, 0);
+
+    // 5. MEETING & BOS
+    ROOMS.push({name:'Ruang Meeting', x1:0, z1:17, x2:23, z2:25});
+    ROOMS.push({name:'Ruang Bos', x1:0, z1:10, x2:23, z2:17});
+    addWall(11.5, 10, 23, 0.4, W); 
+    addWall(23, 23.35, 0.4, 3.3, W); addWall(23, 17.25, 0.4, 6.1, W); addWall(23, 11.4, 0.4, 2.8, W);
+    addDoor(23, 21, 1.4, 'z', W, false, '', '', -1); addDoor(23, 13.5, 1.4, 'z', W, true, 'inv_bos', 'KUNCI BOS', -1); 
+    addWall(7.15, 17, 14.3, 0.4, W); addWall(19.35, 17, 7.3, 0.4, W); addDoor(15, 17, 1.4, 'x', W, true, 'inv_bos', 'KUNCI BOS', -1); 
+    
+    const mejaMeet = new THREE.Mesh(new THREE.BoxGeometry(8, 0.8, 2), mkMat(0x3a2010)); mejaMeet.position.set(11.5, 0.4, 21); scene.add(mejaMeet); WALLS.push({x:11.5, z:21, hw:4, hd:1});
+    addChair(8.5, 19.5, 0); addChair(11.5, 19.5, 0); addChair(14.5, 19.5, 0); addChair(8.5, 22.5, Math.PI); addChair(11.5, 22.5, Math.PI); addChair(14.5, 22.5, Math.PI); 
+    const proyektor = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2, 4), mkMat(0xdddddd)); proyektor.position.set(1, 1.5, 21); scene.add(proyektor); WALLS.push({x:1, z:21, hw:0.05, hd:2});
+    addObj('meet_note', 11.5, 21, 'Catatan Rapat', '"Sandi lemari arsip di ruangan Arsip akan selalu kusamakan dengan jumlah kursi di meja rapat ini (6 kursi). Jadinya 0006."', '', 'paper', 0, 0.82);
+    
+    const mBos = new THREE.Mesh(new THREE.BoxGeometry(3, 0.9, 1.5), mkMat(0x2a1005)); mBos.position.set(6, 0.45, 13); scene.add(mBos); WALLS.push({x:6, z:13, hw:1.5, hd:0.75}); addDecoPC(6, 13, Math.PI/2);
+    const rBuku = new THREE.Mesh(new THREE.BoxGeometry(5, 2.5, 0.8), mkMat(0x1a0800)); rBuku.position.set(18, 1.25, 11); scene.add(rBuku); WALLS.push({x:18, z:11, hw:2.5, hd:0.4});
+    addSofa(15, 14, Math.PI/2); addSofa(11, 14, -Math.PI/2); 
+    const mKaca = new THREE.Mesh(new THREE.BoxGeometry(2, 0.4, 1), new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:0.3})); mKaca.position.set(13, 0.2, 14); scene.add(mKaca); WALLS.push({x:13, z:14, hw:1, hd:0.5});
+    addObj('safe_bos', 3, 15, 'Brankas Baja', 'Tahun perusahaan.', 'psafe', 'safe', Math.PI/2);
+
+    addLight(11.5, 21, 0xffffff, 0); addLight(10, 14, 0xffffff, 0); 
+
+    // 6. PANTRY
+    ROOMS.push({name:'Pantry', x1:27, z1:10, x2:50, z2:25});
+    addWall(38.5, 10, 23, 0.4, W); 
+    addWall(27, 21.6, 0.4, 6.8, W); addWall(27, 13.4, 0.4, 6.8, W); addDoor(27, 17.5, 1.4, 'z', W, false, '', '', 1); 
+    addWall(38.5, 17.5, 0.4, 9, W); 
+    
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(8, 0.9, 1.5), mkMat(0x222222)); counter.position.set(45, 0.45, 11.5); scene.add(counter); WALLS.push({x:45, z:11.5, hw:4, hd:0.75});
+    const kulkas = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.5, 1.5), mkMat(0xeeeeee)); kulkas.position.set(48, 1.25, 15); scene.add(kulkas); WALLS.push({x:48, z:15, hw:0.75, hd:0.75});
+    const mejaPan = new THREE.Mesh(new THREE.BoxGeometry(3, 0.8, 3), mkMat(0x554433)); mejaPan.position.set(42, 0.4, 21); scene.add(mejaPan); WALLS.push({x:42, z:21, hw:1.5, hd:1.5});
+    addChair(42, 19, 0); addChair(42, 23, Math.PI); addChair(40, 21, Math.PI/2); addChair(44, 21, -Math.PI/2);
+    
+    addObj('fuse_item', 45, 11.5, 'Sekering (Fuse)', 'Ambil Fuse', '', 'fuse', 0, 0.92);
+    addObj('pan_note', 42, 21, 'Catatan Makan Siang', '"Listrik sering mati. Kalau mati lagi, ambil sekering di meja dapur dan pasang di Ruang Genset (Masuk lewat pintu di ruangan ini arah utara)."', '', 'paper', 0, 0.82);
+
+    addLight(45, 15, 0xffffff, 0); addLight(42, 21, 0xffffff, 0);
+
+    // 7. VOID UTARA
+    ROOMS.push({name:'Pusat Void', x1:10, z1:0, x2:40, z2:10});
+    addWall(23.65, 10, 1.3, 0.4, W); addWall(26.35, 10, 1.3, 0.4, W); addDoor(25, 10, 1.4, 'x', W, true, 'inv_segel', 'SEGEL VOID', 1); 
+    for(let x=15; x<=35; x+=5) { const pilar = new THREE.Mesh(new THREE.BoxGeometry(1, 3.2, 1), mkMat(0x050000)); pilar.position.set(x, 1.6, 5); scene.add(pilar); WALLS.push({x:x, z:5, hw:0.5, hd:0.5}); }
+    addObj('altar_void', 25, 5, 'Portal Kegelapan', 'Gunakan Segel!', 'pritual', 'altar'); 
+}
+
+// ==========================================
+// 4. LOGIKA PERMAINAN & AI
+// ==========================================
+function toggleFlashlight() { if (!G.hasFlashlight) return; G.flOn = !G.flOn; G.flSpot.intensity = G.flOn ? 4.0 : 0; }
+function dropFlashlight() {
+    if (!G.hasFlashlight) return; G.hasFlashlight = false; scene.add(G.flMesh);
+    let fw = new THREE.Vector3(); cam.getWorldDirection(fw);
+    let dropX = G.px + fw.x * 1.5; let dropZ = G.pz + fw.z * 1.5;
+    if (checkColl(dropX, dropZ)) { dropX = G.px; dropZ = G.pz; }
+    G.flMesh.position.set(dropX, 0.05, dropZ); G.flMesh.rotation.set(0, G.yaw, 0); 
+    G.flMesh.children.forEach(c => { if(c.name === 'aura') c.visible = true; });
+    OBJS.push({ id:'senter_id', x:dropX, z:dropZ, name:'Senter Terjatuh', text:'Ambil lagi', type:'flashlight', mesh:G.flMesh, oy:0.05 });
+    document.getElementById('inv_fl').textContent = '❌ Senter Dilepas'; document.getElementById('inv_fl').classList.remove('has', 'fl');
+}
+
+function checkColl(nx, nz) {
+    const R = 0.4;
+    for (let w of WALLS) { if (w.hw < 0) continue; if (Math.abs(nx - w.x) < w.hw + R && Math.abs(nz - w.z) < w.hd + R) return true; }
+    return false;
+}
+
+function spawnGhost(x, z) {
+    SFX.play('scare'); 
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.4, 1.8, 8), mkMat(0x050505)); body.position.y=0.9; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), mkMat(0x020202)); head.position.y=1.9; g.add(head);
+    const eye = new THREE.MeshBasicMaterial({color:0xff0000});
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.05,0.05), eye); e1.position.set(-0.1, 1.95, 0.28); g.add(e1);
+    const e2 = e1.clone(); e2.position.set(0.1, 1.95, 0.28); g.add(e2);
+    g.position.set(x, 0.2, z); scene.add(g);
+    G.ghosts.push({ grp: g, x, z, speed: (2.0 + Math.random()) * G.diffMult, stun: 0, doorTimer: 0 });
+}
+
+const PUZZLES = {
+    pgenset: { t: '⚡ PANEL GENSET', d: 'Pasang Sekering (Fuse) dan Nyalakan?', o: ['NYALAKAN DAYA', 'BIARKAN'], a: 'NYALAKAN DAYA' },
+    pcomp: { t: '💻 PC ADMIN', d: 'Sandi Akses Karyawan?', o: ['0000','1234','8008','1983'], a: '8008' },
+    parchive: { t: '🗄 LEMARI ARSIP', d: 'Sandi: Berapa kursi di Ruang Meeting?', o: ['0004','0006','0008','0010'], a: '0006' },
+    psafe: { t: '🔐 BRANKAS BOS', d: 'Tahun Pendirian Corp?', o: ['1999','2023','1983','0000'], a: '1983' },
+    pritual: { t: '⭕ PORTAL VOID', d: 'Segel Portal Sekarang?', o: ['TUTUP PORTAL', 'BATAL'], a: 'TUTUP PORTAL', isExit: true }
+};
+
+function doAction() {
+    if (!G.running || G.inPuz) return;
+    if (G.inStory) { 
+        SFX.play('click');
+        document.getElementById('story').style.display = 'none'; G.inStory = false; 
+        if (G.storyQ.length > 0) showStory(G.storyQ.shift()); return; 
+    }
+
+    if (G.nearDoor) {
+        let d = G.nearDoor;
+        if (d.locked) {
+            if (G.inv.includes(d.req)) { 
+                SFX.play('success');
+                showNotif('AKSES DITERIMA!', 0x00ff00); d.locked = false; d.scannerMat.color.setHex(0x00ff00); 
+            } 
+            else { 
+                SFX.play('error');
+                showNotif('BUTUH: ' + d.reqName, 0xff0000); return; 
+            }
+        }
+        SFX.play('click');
+        d.open = !d.open;
+        if (d.open) { d.pivot.rotation.y = d.openDir * Math.PI/2; WALLS[d.wallIndex].hw = -1; } 
+        else { d.pivot.rotation.y = 0; WALLS[d.wallIndex].hw = d.axis === 'x' ? d.pivot.children[0].geometry.parameters.width/2 : 0.15; WALLS[d.wallIndex].hd = d.axis === 'z' ? d.pivot.children[0].geometry.parameters.depth/2 : 0.15; }
+        return;
+    }
+
+    if (G.nearObj) {
+        let o = G.nearObj;
+        
+        if (o.id === 'senter_id') {
+            G.hasFlashlight = true; G.flOn = true; G.flSpot.intensity = 4.0;
+            cam.add(G.flMesh); G.flMesh.position.set(0.4, -0.4, -0.6); G.flMesh.rotation.set(0, 0, 0); 
+            G.flMesh.children.forEach(c => { if(c.name === 'aura') c.visible = false; });
+            let idx = OBJS.indexOf(o); if(idx > -1) OBJS.splice(idx, 1);
+            document.getElementById('inv_fl').textContent = '✅ Senter Aktif'; document.getElementById('inv_fl').classList.add('has', 'fl');
+            showNotif('MENDAPAT SENTER', 0xffddaa); updateObjUI(); G.nearObj = null; return;
+        }
+
+        if (o.type === 'fuse' || o.type === 'card' || o.type === 'key' || o.type === 'segel') {
+            SFX.play('success');
+            let invId = o.type === 'fuse' ? 'inv_fuse' : (o.type === 'card' ? 'inv_akses' : (o.type === 'key' ? 'inv_bos' : 'inv_segel'));
+            let name = o.type === 'fuse' ? 'Sekering (Fuse)' : (o.type === 'card' ? 'Kartu Akses' : (o.type === 'key' ? 'Kunci Bos' : 'Segel Void'));
+            G.inv.push(invId);
+            document.getElementById(invId).textContent = '✅ ' + name; document.getElementById(invId).classList.add('has');
+            showNotif('MENDAPAT ' + name.toUpperCase(), 0x00ff00);
+            let idx = OBJS.indexOf(o); if(idx > -1) OBJS.splice(idx, 1);
+            scene.remove(o.mesh); scene.remove(o.light); updateObjUI(); G.nearObj = null; return;
+        }
+
+        if (o.puzId && !o.done) {
+            if (o.puzId === 'pgenset' && !G.inv.includes('inv_fuse')) { SFX.play('error'); showNotif('KAMU BUTUH SEKERING (FUSE)!', 0xff0000); return; }
+            if (o.id === 'pc_admin' && !G.powerOn) { SFX.play('error'); showNotif('TIDAK ADA DAYA LISTRIK!', 0xff0000); return; }
+            if (o.puzId === 'psafe' && !G.inv.includes('inv_bos')) { SFX.play('error'); showNotif('BRANKAS TERKUNCI (BUTUH KUNCI BOS)!', 0xff0000); return; }
+            if (o.puzId === 'pritual' && !G.inv.includes('inv_segel')) { SFX.play('error'); showNotif('KAMU BELUM PUNYA SEGEL VOID!', 0xff0000); return; }
+            SFX.play('click');
+            openPuz(o.puzId);
+        }
+        else {
+            SFX.play('click');
+            showStory({t: o.name, d: o.text});
+        }
+    }
+}
+
+function showNotif(txt, colHex) {
+    const el = document.getElementById('notif'); el.textContent = txt;
+    el.style.color = '#' + colHex.toString(16).padStart(6, '0'); el.style.textShadow = `0 0 20px #${colHex.toString(16).padStart(6, '0')}`;
+    el.style.opacity = '1'; setTimeout(() => el.style.opacity = '0', 2500);
+}
+function showStory(data) { G.inStory = true; document.getElementById('stitle').textContent = data.t; document.getElementById('stext').textContent = data.d; document.getElementById('story').style.display = 'block'; }
+
+function openPuz(id) {
+    let p = PUZZLES[id];
+    G.inPuz = true; G.curPuz = id;
+    document.getElementById('puztitle').textContent = p.t; document.getElementById('puzdesc').textContent = p.d; document.getElementById('puzfb').textContent = '';
+    const opts = document.getElementById('puzopts'); opts.innerHTML = '';
+    p.o.forEach(opt => {
+        let b = document.createElement('button'); b.className = 'popt'; b.textContent = opt;
+        b.onclick = () => {
+            if (opt === p.a) {
+                SFX.play('success');
+                document.getElementById('puzfb').textContent = 'BERHASIL!'; document.getElementById('puzfb').style.color = '#5aff5a';
+                let o = OBJS.find(x => x.puzId === id); if (o) { o.done = true; if(o.light) o.light.color.setHex(0x00ff00); }
+                
+                if (id === 'pgenset') {
+                    SFX.playHum(); 
+                    G.powerOn = true; 
+                    if (G.ambLight) { 
+                        G.ambLight.intensity = 0.8; 
+                        G.ambLight.color.setHex(0x555566); 
+                    }
+                    scene.fog.color.setHex(0x1a1a20); scene.fog.far = 40; renderer.setClearColor(0x1a1a20);
+                    
+                    LIGHTS.forEach(l => { 
+                        l.base = 1.2; 
+                        l.l.color.setHex(0xffffee); 
+                        if(l.neonMat) l.neonMat.color.setHex(0xffffff);
+                    }); 
+                    setTimeout(()=> { spawnGhost(25,30); showNotif('DAYA NYALA! SUARA MESIN MENARIK MEREKA!', 0xff0000); updateObjUI(); }, 1000); 
+                }
+                if (id === 'pcomp') { 
+                    setTimeout(()=> { spawnGhost(25,25); showNotif('SISTEM PC TERBUKA! MEREKA DATANG!', 0xff0000); addObj('card_id', 12.5, 26.2, 'Kartu Akses', 'Ambil kartu', '', 'card', 0, 0.71); }, 1000); 
+                }
+                if (id === 'parchive') { 
+                    setTimeout(()=> { spawnGhost(25,35); spawnGhost(15,35); showNotif('MEREKA DATANG!', 0xff0000); addObj('key_id', 34, 32, 'Kunci Ruang Bos', 'Ambil Kunci', '', 'key', 0, 0.81); }, 1000); 
+                }
+                if (id === 'psafe') { 
+                    setTimeout(()=> { 
+                        spawnGhost(25,15); spawnGhost(25,25); spawnGhost(40,35); showNotif('BRANKAS TERBUKA! LARI KE VOID!', 0xff0000); 
+                        if (o && o.mesh.userData.door) o.mesh.userData.door.rotation.y = -Math.PI/1.5;
+                        addObj('segel_id', 2.9, 15, 'Segel Void', 'Ambil Segel!', '', 'segel', 0, 0.15);
+                    }, 1000); 
+                }
+
+                if (p.isExit) G.won = true;
+
+                setTimeout(() => { 
+                    closePuz(); 
+                    if(p.isExit) { 
+                        SFX.play('success'); 
+                        document.getElementById('end').style.display='flex'; document.getElementById('endtitle').textContent='PORTAL TERTUTUP'; document.getElementById('endtitle').style.color='#c8a96e'; 
+                        document.getElementById('enddesc').textContent='Anomali berhasil disegel. Kantor ARACHNO kembali normal untuk malam ini.'; document.querySelector('#end .mbtn').textContent='▶ KELUAR GEDUNG';
+                    } 
+                }, 1000);
+            } else { 
+                SFX.play('error');
+                document.getElementById('puzfb').textContent = 'AKSES DITOLAK!'; document.getElementById('puzfb').style.color = '#ff3333'; G.sanity -= 15; 
+            }
+        };
+        opts.appendChild(b);
+    });
+    document.getElementById('puz').style.display = 'block';
+}
+
+function closePuz() { SFX.play('click'); document.getElementById('puz').style.display = 'none'; G.inPuz = false; }
+
+function updateObjUI() {
+    let txt = "Cari Senter di Meja Resepsionis";
+    if (G.hasFlashlight) txt = "Cari Sekering (Fuse) di Pantry Kanan Atas";
+    if (G.inv.includes('inv_fuse')) txt = "Nyalakan Panel di Ruang Genset (Masuk lewat pintu di dalam Pantry)";
+    if (G.powerOn) txt = "Cari Sandi di Toilet Kiri Bawah & Retas PC Admin";
+    if (G.inv.includes('inv_akses')) txt = "Buka Ruang Arsip & Pecahkan Sandi Kursi Meeting";
+    if (G.inv.includes('inv_bos')) txt = "Buka Ruang Bos (Kiri Atas) & Buka Brankas";
+    if (G.inv.includes('inv_segel')) txt = "LARI KE VOID DI UTARA! SEGEL PORTAL!";
+    document.getElementById('objtxt').textContent = txt;
+}
+
+function useSkill(i) {
+    if (!G.running || G.cd[i] > 0) return;
+    if (i === 0 && G.energy >= 25) { 
+        G.energy -= 25; G.cd[0] = 10;
+        document.getElementById('fl').style.opacity = '1'; setTimeout(() => document.getElementById('fl').style.opacity = '0', 200);
+        G.ghosts.forEach(g => { if(Math.hypot(g.x-G.px, g.z-G.pz) < 10) { g.stun=5; showNotif('HANTU TERHENTI!', 0xaaddff); } });
+    } else if (i === 1) { 
+        G.vision = !G.vision; G.cd[1] = 2; document.getElementById('vis').style.opacity = G.vision ? '1' : '0';
+    } else if (i === 2 && G.energy >= 20) { 
+        G.energy -= 20; G.cd[2] = 8;
+        G.ghosts.forEach(g => { let dx = g.x - G.px, dz = g.z - G.pz, dist = Math.hypot(dx,dz)||1; if (dist < 8) { g.x += (dx/dist)*10; g.z += (dz/dist)*10; showNotif('TERDORONG JAUH!', 0xffaa00); } });
+    }
+}
+
+// ==========================================
+// 5. GAME LOOP & UPDATE
+// ==========================================
+let lastT = 0;
+let lastStepT = 0; 
+function loop(t) {
+    requestAnimationFrame(loop);
+    let dt = Math.min((t - lastT) / 1000, 0.05); lastT = t;
+    if (!G.running || G.over || G.won || isPaused) { renderer.render(scene, cam); return; }
+
+    cam.rotation.order = 'YXZ'; cam.rotation.y = G.yaw; cam.rotation.x = G.pitch;
+
+    if (!G.inPuz && !G.inStory) {
+        let sp = 6.0 * dt;
+        let fw = new THREE.Vector3(); cam.getWorldDirection(fw); fw.y = 0; fw.normalize();
+        let right = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0,1,0)).normalize();
+        let mx = 0, mz = 0;
+        
+        let moveX = joyX;
+        let moveY = joyY;
+
+        if (K.w) moveY = -1;
+        if (K.s) moveY = 1;
+        if (K.a) moveX = -1;
+        if (K.d) moveX = 1;
+
+        if (moveX !== 0 || moveY !== 0) {
+            mx += (fw.x * -moveY + right.x * moveX) * sp;
+            mz += (fw.z * -moveY + right.z * moveX) * sp;
+            
+            if (t - lastStepT > 400) {
+                SFX.play('step');
+                lastStepT = t;
+            }
+        }
+        
+        if (!checkColl(G.px + mx, G.pz)) G.px += mx;
+        if (!checkColl(G.px, G.pz + mz)) G.pz += mz;
+    }
+    
+    cam.position.set(G.px, 1.7 + Math.sin(t*0.005)*0.05, G.pz);
+
+    let curRoom = ROOMS.find(r => G.px>=r.x1 && G.px<=r.x2 && G.pz>=r.z1 && G.pz<=r.z2);
+    if(curRoom && curRoom.name !== G.room) { G.room = curRoom.name; document.getElementById('room').textContent = '📍 ' + G.room; }
+
+    G.nearObj = null; G.nearDoor = null; let minDist = 2.5;
+    OBJS.forEach(o => {
+        if (o.type === 'paper') o.mesh.position.y = o.oy + Math.sin(t*0.003 + o.x)*0.01; 
+        if (o.type === 'card' || o.type === 'key' || o.type === 'fuse' || o.type === 'segel') {
+            o.mesh.position.y = o.oy + Math.sin(t*0.005 + o.x)*0.015; o.mesh.rotation.y += 0.02; 
+        }
+        
+        if (o.done) return; 
+
+        let d = Math.hypot(o.x - G.px, o.z - G.pz);
+        if (d < minDist) { minDist = d; G.nearObj = o; }
+    });
+    DOORS.forEach(d => {
+        let ddist = Math.hypot(d.x - G.px, d.z - G.pz);
+        if (ddist < 2.5 && ddist < minDist) { minDist = ddist; G.nearDoor = d; G.nearObj = null; }
+    });
+
+    const pr = document.getElementById('prompt'); const xh = document.getElementById('xh');
+    if ((G.nearObj || G.nearDoor) && !G.inStory && !G.inPuz) {
+        pr.style.opacity = '1'; xh.classList.add('active');
+        if (G.nearDoor) {
+            if (G.nearDoor.locked) { pr.textContent = '[E] PINTU TERKUNCI (SCANNER)'; pr.style.color = '#ff5555'; pr.style.borderColor = '#ff5555'; xh.classList.add('locked'); }
+            else { pr.textContent = G.nearDoor.open ? '[E] TUTUP PINTU' : '[E] BUKA PINTU'; pr.style.color = '#fff'; pr.style.borderColor = '#c8a96e'; xh.classList.remove('locked'); }
+        } else {
+            pr.textContent = '[E] AMBIL / PERIKSA ' + G.nearObj.name.toUpperCase(); pr.style.color = '#fff'; pr.style.borderColor = '#c8a96e'; xh.classList.remove('locked');
+        }
+    } else { pr.style.opacity = '0'; xh.classList.remove('active'); xh.classList.remove('locked'); }
+
+    LIGHTS.forEach(l => { 
+        if(l.base > 0) {
+            l.t += dt*3; 
+            l.l.intensity = Math.max(0, l.base + Math.sin(l.t*5)*0.05); 
+        } else {
+            l.l.intensity = 0;
+        }
+    });
+
+    G.ghosts.forEach(g => {
+        g.grp.position.y = 0.2 + Math.sin(t*0.005 + g.x)*0.2;
+        if(g.stun > 0) { g.stun -= dt; return; }
+        if (G.inPuz || G.inStory) return; 
+
+        let dx = G.px - g.x, dz = G.pz - g.z, dist = Math.hypot(dx, dz) || 1;
+        let nx = g.x + (dx/dist)*g.speed*dt; let nz = g.z + (dz/dist)*g.speed*dt;
+        let hitX = checkColl(nx, g.z); let hitZ = checkColl(g.x, nz);
+        
+        if (!hitX) g.x = nx;
+        if (!hitZ) g.z = nz;
+
+        if (hitX || hitZ) {
+            DOORS.forEach(d => {
+                if (!d.open && Math.hypot(d.x - g.x, d.z - g.z) < 2.5) {
+                    g.doorTimer += dt;
+                    if (g.doorTimer > 2.5) { 
+                        d.open = true; d.locked = false; if (d.scannerMat) d.scannerMat.color.setHex(0x00ff00);
+                        d.pivot.rotation.y = d.openDir * Math.PI/2; WALLS[d.wallIndex].hw = -1;
+                        showNotif('BRAAAK! HANTU MENDOBRAK PINTU!', 0xff0000); g.doorTimer = 0;
+                    }
+                }
+            });
+        } else { g.doorTimer = 0; }
+
+        g.grp.position.set(g.x, g.grp.position.y, g.z); g.grp.lookAt(G.px, g.grp.position.y, G.pz);
+        
+        // Radius diperbesar (2.5) & Sanity Drain diperkuat agar Hantu benar-benar menguras Sanity
+        if (dist < 2.5 && !G.vision) { G.sanity -= (30 * G.diffMult) * dt; showNotif('VOID MENYEDOT PIKIRANMU!', 0xff0000); }
+    });
+
+    G.cd = G.cd.map((c,i) => { let v=Math.max(0, c-dt); document.getElementById('sk'+(i+1)).classList.toggle('cd', v>0); return v; });
+    G.energy = Math.min(100, G.energy + (3/G.diffMult)*dt); 
+    
+    document.getElementById('fill-san').style.width = Math.max(0, G.sanity) + '%';
+    document.getElementById('fill-ene').style.width = Math.max(0, G.energy) + '%';
+    if (G.sanity <= 0) { G.over = true; document.getElementById('end').style.display='flex'; }
+
+    const mmc = document.getElementById('mm');
+    if (mmc.style.display !== 'none') {
+        const ctx = mmc.getContext('2d'); ctx.fillStyle = 'rgba(10,5,0,0.9)'; ctx.fillRect(0,0,120,120); const S = 120/50;
+        ROOMS.forEach(r => { ctx.fillStyle='rgba(100,80,50,0.3)'; ctx.fillRect(r.x1*S, r.z1*S, (r.x2-r.x1)*S, (r.z2-r.z1)*S); });
+        DOORS.forEach(d => { ctx.fillStyle=d.locked?'#ff0000':(d.open?'#00ff00':'#ffaa00'); ctx.fillRect(d.x*S-2, d.z*S-2, 4, 4); });
+        OBJS.forEach(o => { ctx.fillStyle=o.done?'#555':(o.type==='flashlight'?'#fff':(o.type==='fuse'||o.type==='card'||o.type==='key'||o.type==='segel'?'#0f0':(o.puzId?'#fc0':'#0cf'))); ctx.beginPath(); ctx.arc(o.x*S, o.z*S, 2, 0, Math.PI*2); ctx.fill(); });
+        G.ghosts.forEach(g => { ctx.fillStyle='#f00'; ctx.beginPath(); ctx.arc(g.x*S, g.z*S, 3, 0, Math.PI*2); ctx.fill(); });
+        
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(G.px*S, G.pz*S, 3, 0, Math.PI*2); ctx.fill();
+        let mmfw = new THREE.Vector3(); cam.getWorldDirection(mmfw);
+        ctx.strokeStyle='#fff'; ctx.beginPath(); ctx.moveTo(G.px*S, G.pz*S); ctx.lineTo((G.px+mmfw.x*3)*S, (G.pz+mmfw.z*3)*S); ctx.stroke();
+    }
+    renderer.render(scene, cam);
+}
+
+// ==========================================
+// 6. MULAI PERMAINAN
+// ==========================================
+function startGame() {
+    document.getElementById('menu').style.display = 'none';
+    document.querySelectorAll('.ui-layer').forEach(el => el.style.display = el.id === 'dpad' || el.id === 'skills' || el.id === 'action-group' || el.id === 'joystick-zone' ? 'flex' : 'block');
+    
+    // MULAI SISTEM SUARA SAAT KLIK 'MAIN'
+    SFX.init();
+    
+    buildWorld();
+    G.running = true;
+    G.px = 25; G.pz = 46; G.yaw = 0;
+    
+    G.storyQ.push({t: 'VOID OFFICE', d: 'Gedung ini terisolasi dari dunia luar.\nPenerangan utama mati. Senter adalah sahabat terbaiku.'});
+    G.storyQ.push({t: 'TUGAS PERTAMA', d: 'Ada senter tertinggal di atas Meja Resepsionis.\nAmbil menggunakan tombol E.\n\nSetiap kali kamu memecahkan sistem keamanan, entitas kegelapan akan datang mencarimu.'});
+    showStory(G.storyQ.shift());
+    
+    requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
